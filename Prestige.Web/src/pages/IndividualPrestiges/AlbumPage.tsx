@@ -198,7 +198,7 @@ const AlbumPage: React.FC = () => {
                         {track.albumRanking !== undefined && track.albumRanking !== null ? track.albumRanking : '—'}
                       </div>
                       <div className="w-8 text-center text-sm text-gray-500">
-                        {track.trackNumber}
+                        {track.trackNumber > 0 ? (track.discNumber && track.discNumber > 1 ? `${track.discNumber}.${track.trackNumber}` : track.trackNumber) : '—'}
                       </div>
                       <div className="flex-1 ml-4">
                         <div className="font-medium">{track.trackName}</div>

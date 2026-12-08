@@ -8,6 +8,7 @@ export type AlbumTrackResponse = {
   artists: Array<{id: string, name: string}>
   durationMs: number
   trackNumber: number
+  discNumber?: number
   userListeningTime: number
   userRating?: number
   hasUserRating: boolean

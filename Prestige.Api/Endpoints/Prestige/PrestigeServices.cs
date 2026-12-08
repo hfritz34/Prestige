@@ -408,8 +408,17 @@ namespace Prestige.Api.Endpoints.Prestige
                 .Include(t => t.Artists)
                     .ThenInclude(a => a.Images)
                 .Where(t => t.Album.Id == albumId)
-                .OrderBy(t => t.Name) // Default order by name, can be enhanced with track_number later
+                .OrderBy(t => t.Name).ThenBy(t => t.Id) // Stable fallback when source order is unknown
                 .ToListAsync();
+
+            var sourceOrder = new Dictionary<string, CatalogSource>();
+            if (RuntimeConfiguration.IsCatalog(Config) && !RuntimeConfiguration.IsLocalDemo(Config))
+            {
+                var ids = albumTracks.Select(track => track.Id).ToList();
+                sourceOrder = await PrestigeDb.CatalogSources.AsNoTracking()
+                    .Where(source => source.Provider == "musicbrainz" && source.ItemType == "track" && ids.Contains(source.ItemId))
+                    .ToDictionaryAsync(source => source.ItemId);
+            }
 
             // If we have very few tracks in our database, fetch from Spotify to get complete listing
             var allTrackData = new List<object>();
@@ -417,13 +426,15 @@ namespace Prestige.Api.Endpoints.Prestige
             // Add database tracks
             foreach (var track in albumTracks)
             {
+                sourceOrder.TryGetValue(track.Id, out var source);
                 allTrackData.Add(new
                 {
                     Id = track.Id,
                     Name = track.Name,
                     Artists = track.Artists,
                     DurationMs = track.DurationMs,
-                    TrackNumber = 0, // Database tracks don't have track numbers yet, will use 0 as fallback
+                    TrackNumber = source?.TrackNumber ?? 0,
+                    DiscNumber = source?.DiscNumber ?? 0,
                     IsFromDatabase = true
                 });
             }
@@ -447,6 +458,7 @@ namespace Prestige.Api.Endpoints.Prestige
                                 Name = spotifyTrack.Name,
                                 Artists = spotifyTrack.Artists?.Select(a => new { Id = a.Id, Name = a.Name }) ?? Enumerable.Empty<object>(),
                                 DurationMs = spotifyTrack.DurationMs,
+                                DiscNumber = 1,
                                 TrackNumber = spotifyTrack.TrackNumber,
                                 IsFromDatabase = false
                             });
@@ -463,6 +475,7 @@ namespace Prestige.Api.Endpoints.Prestige
                                     Name = existingTrack.Name,
                                     Artists = existingTrack.Artists,
                                     DurationMs = existingTrack.DurationMs,
+                                    DiscNumber = 1,
                                     TrackNumber = spotifyTrack.TrackNumber, // Use Spotify track number
                                     IsFromDatabase = true
                                 };
@@ -494,11 +507,10 @@ namespace Prestige.Api.Endpoints.Prestige
             var userRatingLookup = userRatings.ToDictionary(ur => ur.ItemId, ur => ur);
 
             // Sort by track number to maintain album order
-            var sortedTrackData = allTrackData.OrderBy(trackData =>
-            {
-                dynamic track = trackData;
-                return (int)track.TrackNumber;
-            }).ToList();
+            var sortedTrackData = allTrackData
+                .OrderBy(data => (int)((dynamic)data).DiscNumber == 0 ? int.MaxValue : (int)((dynamic)data).DiscNumber)
+                .ThenBy(data => (int)((dynamic)data).TrackNumber == 0 ? int.MaxValue : (int)((dynamic)data).TrackNumber)
+                .ToList();
 
             // Create response with ranking within album context
             var tracksWithRankings = sortedTrackData.Select(trackData =>
@@ -513,6 +525,7 @@ namespace Prestige.Api.Endpoints.Prestige
                     Artists = track.Artists,
                     DurationMs = (int)track.DurationMs,
                     TrackNumber = (int)track.TrackNumber,
+                    DiscNumber = (int)track.DiscNumber,
                     UserListeningTime = userTrack?.TotalTime ?? 0,
                     UserRating = userRating?.PersonalScore ?? userTrack?.PersonalRatingScore,
                     HasUserRating = userRating != null,
@@ -534,6 +547,7 @@ namespace Prestige.Api.Endpoints.Prestige
                         track.Artists,
                         track.DurationMs,
                         track.TrackNumber,
+                        track.DiscNumber,
                         track.UserListeningTime,
                         track.UserRating,
                         track.HasUserRating,
@@ -543,7 +557,8 @@ namespace Prestige.Api.Endpoints.Prestige
                         albumRanking = track.HasUserRating ? userRatingData?.RankWithinAlbum : (int?)null
                     };
                 })
-                .OrderBy(t => t.TrackNumber) // Order by actual album track number
+                .OrderBy(t => t.DiscNumber == 0 ? int.MaxValue : t.DiscNumber)
+                .ThenBy(t => t.TrackNumber == 0 ? int.MaxValue : t.TrackNumber)
                 .Cast<object>()
                 .ToList();
 

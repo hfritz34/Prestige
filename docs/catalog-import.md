@@ -51,3 +51,7 @@ This is a way to populate a selected starter catalog, not a complete global cata
 ## Validation
 
 The parser was checked against a public release lookup response. A disposable PostgreSQL database was migrated, previewed, populated through the real command, and re-imported; the repeated apply returned the same album ID with zero new records. Tests cover invalid/bounded input, normalized hashes, privacy of imported fields, read-only preview, concurrent idempotency, stable source identity, same-title releases/artists, rollback after save before commit, rejection of changed metadata, and imported-music search/save/rating without provider credentials. No production database was populated by these checks.
+
+## Album browsing
+
+Catalog album-track reads now use the imported disc/track positions, independent of personal album rank. The web displays later-disc positions as `2.1`, `2.2`, etc. Catalog tracks with no stored source order retain a deterministic name/ID fallback and display an unknown position rather than a fabricated order. Legacy/demo browsing does not query the new provenance table.
