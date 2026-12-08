@@ -5,11 +5,13 @@ on:
     paths:
       - 'Prestige.Api/**'
       - 'Prestige.Api.Tests/**'
+      - 'Prestige.Catalog/**'
       - '.github/workflows/api-ci.yml'
   pull_request:
     paths:
       - 'Prestige.Api/**'
       - 'Prestige.Api.Tests/**'
+      - 'Prestige.Catalog/**'
       - '.github/workflows/api-ci.yml'
 
 jobs:
@@ -45,3 +47,6 @@ jobs:
       
     - name: Test API and PostgreSQL migrations
       run: dotnet test Prestige.Api.Tests/Prestige.Api.Tests.csproj --configuration Release --no-restore --verbosity normal
+
+    - name: Build operator catalog importer
+      run: dotnet build Prestige.Catalog/Prestige.Catalog.csproj --configuration Release

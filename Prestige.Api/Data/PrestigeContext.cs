@@ -18,6 +18,7 @@ namespace Prestige.Api.Data
         public DbSet<User> Users { get; set; }
         public DbSet<UserIdentity> UserIdentities { get; set; }
         public DbSet<CollectionEntry> CollectionEntries { get; set; }
+        public DbSet<CatalogSource> CatalogSources { get; set; }
         public DbSet<Track> Tracks { get; set; }
         public DbSet<Album> Albums { get; set; }
         public DbSet<Artist> Artists { get; set; }
@@ -35,6 +36,8 @@ namespace Prestige.Api.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            if (Database.IsSqlServer()) modelBuilder.Ignore<CatalogSource>();
+            else modelBuilder.ApplyConfiguration(new CatalogSourceConfiguration());
             modelBuilder.ApplyConfiguration(new UserConfiguration());
             modelBuilder.ApplyConfiguration(new UserIdentityConfiguration());
             modelBuilder.ApplyConfiguration(new CollectionEntryConfiguration());

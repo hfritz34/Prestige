@@ -82,6 +82,77 @@ namespace Prestige.Api.Migrations.Postgres
                     b.ToTable("Artist", (string)null);
                 });
 
+            modelBuilder.Entity("Prestige.Api.Domain.CatalogSource", b =>
+                {
+                    b.Property<string>("Provider")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ItemType")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("AlbumId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ArtistId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int?>("DiscNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ImportedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("License")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("TrackId")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("TrackNumber")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Provider", "ItemType", "ExternalId");
+
+                    b.HasIndex("AlbumId");
+
+                    b.HasIndex("ArtistId");
+
+                    b.HasIndex("TrackId");
+
+                    b.HasIndex("Provider", "ItemType", "ItemId")
+                        .IsUnique();
+
+                    b.ToTable("CatalogSource", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CatalogSource_Item", "(\"ItemType\" = 'track' AND \"TrackId\" = \"ItemId\" AND \"TrackId\" IS NOT NULL AND \"AlbumId\" IS NULL AND \"ArtistId\" IS NULL) OR\n(\"ItemType\" = 'album' AND \"AlbumId\" = \"ItemId\" AND \"AlbumId\" IS NOT NULL AND \"TrackId\" IS NULL AND \"ArtistId\" IS NULL) OR\n(\"ItemType\" = 'artist' AND \"ArtistId\" = \"ItemId\" AND \"ArtistId\" IS NOT NULL AND \"TrackId\" IS NULL AND \"AlbumId\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_CatalogSource_Position", "(\"ItemType\" = 'track' AND \"DiscNumber\" IS NOT NULL AND \"DiscNumber\" > 0 AND \"TrackNumber\" IS NOT NULL AND \"TrackNumber\" > 0) OR\n(\"ItemType\" <> 'track' AND \"DiscNumber\" IS NULL AND \"TrackNumber\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Prestige.Api.Domain.CollectionEntry", b =>
                 {
                     b.Property<string>("UserId")
@@ -729,6 +800,24 @@ namespace Prestige.Api.Migrations.Postgres
                         .HasForeignKey("TrackId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Prestige.Api.Domain.CatalogSource", b =>
+                {
+                    b.HasOne("Prestige.Api.Domain.Album", null)
+                        .WithMany()
+                        .HasForeignKey("AlbumId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Prestige.Api.Domain.Artist", null)
+                        .WithMany()
+                        .HasForeignKey("ArtistId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Prestige.Api.Domain.Track", null)
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Prestige.Api.Domain.CollectionEntry", b =>
