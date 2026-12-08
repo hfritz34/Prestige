@@ -55,3 +55,5 @@ The parser was checked against a public release lookup response. A disposable Po
 ## Album browsing
 
 Catalog album-track reads now use the imported disc/track positions, independent of personal album rank. The web displays later-disc positions as `2.1`, `2.2`, etc. Catalog tracks with no stored source order retain a deterministic name/ID fallback and display an unknown position rather than a fabricated order. Legacy/demo browsing does not query the new provenance table.
+
+Final local verification: 63 API tests passed with PostgreSQL 15 enabled (zero skips), and the Catalog production web build and operator CLI build passed. PostgreSQL readiness now rejects a reachable but partially migrated catalog until all migrations are applied.

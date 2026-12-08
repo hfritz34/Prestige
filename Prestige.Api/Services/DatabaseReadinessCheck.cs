@@ -11,6 +11,8 @@ public sealed class DatabaseReadinessCheck(PrestigeContext db) : IHealthCheck
     {
         try
         {
+            if (db.Database.IsNpgsql() && (await db.Database.GetPendingMigrationsAsync(cancellationToken)).Any())
+                return HealthCheckResult.Unhealthy("Catalog database migrations are pending.");
             // Also detect a reachable but uninitialized database; connectivity alone is insufficient.
             var hasCategories = await db.RatingCategories.AsNoTracking().AnyAsync(cancellationToken);
             return hasCategories

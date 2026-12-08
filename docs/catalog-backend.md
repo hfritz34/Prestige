@@ -107,3 +107,9 @@ When the model changes, generate a new migration for `PostgresPrestigeContext` a
 Catalog work can merge into `main` independently of hosting setup. The Azure App Service workflow deploys the API only through `workflow_dispatch` with `deploy_api=true`; ordinary pushes no longer replace the old API automatically. Configure a compatible database, apply migrations, and set production authentication/CORS before explicitly deploying. The landing-page deployment triggers remain in place. This repository change does not stop existing Azure Functions or remove billed resources.
 
 Web CI now covers nested branch names and explicitly builds Catalog mode with demo authentication disabled. API CI runs its PostgreSQL integration suite. Local merge verification uses a clean checkout of the committed source so unrelated working-tree edits are excluded.
+
+## Catalog population and schema readiness
+
+Use the [operator catalog importer](catalog-import.md) to load reviewed MusicBrainz releases after applying the PostgreSQL migration chain, including `CatalogSources`. The importer previews by default and requires `--apply` to write. It uses only the configured PostgreSQL database, with no API host or recurring worker.
+
+The PostgreSQL readiness check now rejects any pending migration, including a database with rating categories but an older schema. Apply migrations explicitly before routing traffic to this version. Readiness does not perform migrations. SQLite/demo and SQL Server readiness retain their existing behavior.
