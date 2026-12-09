@@ -1,6 +1,31 @@
 # Operator catalog population
 
-`Prestige.Catalog` imports a complete MusicBrainz release lookup JSON file into the catalog database. Imported music immediately works with stored search, collection saves, and ratings. The command is a one-off operator tool; it exposes no upload endpoint, runs no background synchronization, and makes no external HTTP requests.
+`Prestige.Catalog` imports a complete MusicBrainz release lookup JSON file into the catalog database. Imported music immediately works with stored search, collection saves, and ratings. The command is a one-off operator tool; it exposes no upload endpoint and runs no background synchronization. Local file preview/import makes no external HTTP requests. Explicit `--search` and `--fetch` commands provide bounded operator discovery without touching the database.
+
+## Finding and reviewing a release
+
+Use the network commands only under an authorized MusicBrainz access arrangement. They are operator tooling, not public on-demand retrieval. Set a meaningful application/version and contact identifier; this is not a provider credential:
+
+```sh
+export PRESTIGE_MUSICBRAINZ_USER_AGENT='PrestigeCatalog/0.1 (https://github.com/hfritz34/Prestige)'
+dotnet run --project Prestige.Catalog -- --search 'Release title' --artist 'Artist name'
+```
+
+Search sends one request and returns up to ten release editions with IDs, titles, artists, dates, countries, status, edition notes, and track counts when available. These are candidates, not guaranteed supported imports. Title and optional artist are trimmed, bounded to 120 printable characters, escaped as literal Lucene phrases, and URL-encoded. Search never fetches more pages or picks the first match automatically. Narrow the query if `mayHaveMore` is true. Review the edition using its `sourceUrl`.
+
+Fetch the selected **release UUID** into a new file:
+
+```sh
+dotnet run --project Prestige.Catalog -- --fetch <release-uuid> --output /absolute/path/release.json
+```
+
+Fetch makes one complete release lookup, verifies its identity and all existing import bounds, then publishes the file atomically. Existing files are never overwritten, including if another process creates the destination during the request. Invalid/partial responses leave no published release file. Standard output shows normalized metadata, ordered tracks, and a content hash for review. The local JSON file retains the provider response, including fields the importer ignores; it is not a database record. Keep it only for the review/retry period, and do not commit it. Search/fetch require no database, Auth0, Spotify, or Azure configuration. They cannot be combined with `--apply`; preview and apply the reviewed file using the commands below.
+
+Requests use HTTPS to the fixed MusicBrainz host, an identified User-Agent, a 15-second request/body timeout, a 2 MiB streamed-response cap, no redirect following, and no automatic retries. Provider error bodies are never printed. HTTP failures report a status code; transport failures report a safe error category. A throttled/failed request still consumes budget.
+
+A persistent counter in the operating system's local application-data directory under `Prestige/catalog-discovery` limits this operator tool to **100 requests per UTC day**. Separate CLI processes sharing that directory serialize through a file lock and space reservations by at least 1.1 seconds; the lock remains held through the response body. Waiting for a lock/request is bounded to 30 seconds. Budget replacement is atomic. Corrupt counters or a clock moving behind the last reservation fail closed and require operator review. Do not delete the counter or change the application-data location to bypass limits.
+
+This is a local guard for one operator account on one machine. It does not coordinate other applications, other accounts/machines behind the same IP, or public API replicas, and is not a provider billing guarantee. Public retrieval will need a shared quota/cache and a settled access arrangement. There is no hosted polling, scheduler, or recurring infrastructure added here.
 
 ## Running an import
 
@@ -24,7 +49,7 @@ Apply the reviewed release:
 dotnet run --project Prestige.Catalog -- --file /absolute/path/release.json --apply
 ```
 
-The command refuses pending migrations and never applies them automatically. It does not start the API, require Auth0/Spotify/Azure configuration, or create a user, collection entry, listening total, or rating. `--help` describes the arguments. Exit codes: 0 success/no-op; 2 invalid input/configuration; 1 operational failure; 130 cancellation. Operational failures do not echo connection strings or raw provider documents. If commit status was uncertain, retry the same file.
+The command refuses pending migrations and never applies them automatically. It does not start the API, require Auth0/Spotify/Azure configuration, or create a user, collection entry, listening total, or rating. `--help` describes the arguments. Exit codes: 0 success/no-op; 2 invalid input/configuration or local file/budget failure; 1 database/network failure or discovery timeout; 130 operator cancellation. Operational failures do not echo connection strings or raw provider documents. If commit status was uncertain, retry the same file.
 
 ## Identity, provenance, and retries
 
@@ -46,7 +71,7 @@ The tool validates shape and consistency; it does not authenticate the origin or
 
 MusicBrainz documents its core database as CC0, separately from supplementary data. Its hosted API requires a meaningful User-Agent and has rate limits; its documentation distinguishes free non-commercial use from commercial access. An offline importer does not waive acquisition terms. Do not enable public on-demand retrieval until the intended access arrangement is settled. Sources: [data license](https://musicbrainz.org/doc/About/Data_License), [API documentation](https://musicbrainz.org/doc/MusicBrainz_API), [rate limits](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting).
 
-This is a way to populate a selected starter catalog, not a complete global catalog. It does not select or load a production starter catalog, provision hosting, or change live Azure resources. On-demand discovery, artwork, edition selection UI, metadata correction/merging, provider access, and production deployment remain launch work.
+This is a way to populate a selected starter catalog, not a complete global catalog. It does not select or load a production starter catalog, provision hosting, or change live Azure resources. Public on-demand discovery, artwork, edition selection UI, metadata correction/merging, provider access, and production deployment remain launch work.
 
 ## Validation
 
@@ -56,4 +81,8 @@ The parser was checked against a public release lookup response. A disposable Po
 
 Catalog album-track reads now use the imported disc/track positions, independent of personal album rank. The web displays later-disc positions as `2.1`, `2.2`, etc. Catalog tracks with no stored source order retain a deterministic name/ID fallback and display an unknown position rather than a fabricated order. Legacy/demo browsing does not query the new provenance table.
 
-Final local verification: 63 API tests passed with PostgreSQL 15 enabled (zero skips), and the Catalog production web build and operator CLI build passed. PostgreSQL readiness now rejects a reachable but partially migrated catalog until all migrations are applied.
+Previous local verification: 63 API tests passed with PostgreSQL 15 enabled (zero skips), and the Catalog production web build and operator CLI build passed. PostgreSQL readiness now rejects a reachable but partially migrated catalog until all migrations are applied.
+
+## Discovery validation
+
+The expanded suite passes 91 tests with PostgreSQL enabled (zero skips). Discovery checks use an injected HTTP handler and temporary budget directories; they cover literal queries, edition summaries, empty/bounded results, invalid provider documents, bounded streaming, HTTP failures without retries, matching release identity, cancellation, file collisions, persistent budgets, concurrent gates, UTC rollover, corrupt-state refusal, and separation of network commands from apply. A manual public search returned six editions; a selected release fetched successfully and passed the real database preview against the disposable local catalog. An earlier live request failed and was not automatically retried. These checks do not establish commercial access or validate production deployment.

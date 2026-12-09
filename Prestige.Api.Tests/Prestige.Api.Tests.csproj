@@ -14,6 +14,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../Prestige.Api/Prestige.Api.csproj" />
+    <ProjectReference Include="../Prestige.Catalog/Prestige.Catalog.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
