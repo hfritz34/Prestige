@@ -1,3 +1,5 @@
+import { usesCatalogCollections } from '@/config/catalog';
+import CatalogSettingsPage from './CatalogSettingsPage';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Account from '@/pages/Settings/Account';
@@ -29,7 +31,9 @@ const componentsMap: { [key: string]: React.FC } = {
   AboutUs,
 };
 
-const SettingsPage: React.FC = () => {
+const SettingsPage: React.FC = () => usesCatalogCollections ? <CatalogSettingsPage /> : <LegacySettingsPage />;
+
+const LegacySettingsPage: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [transitioningSection, setTransitioningSection] = useState<string | null>(null);
   const [isExiting, setIsExiting] = useState<boolean>(false);

@@ -34,6 +34,10 @@ const useUser = () => {
     patch<UserResponse, { nickName: string }>({ nickName }, `users/${account.id}/nickname`)
   );
 
+  const patchProfile = (nickName: string, bio: string | null) => updateAccount(
+    patch<UserResponse, { nickName: string; bio: string | null }>({ nickName, bio }, `users/${account.id}/profile`)
+  );
+
   const patchIsSetup = (isSetup: boolean) => updateAccount(
     patch<UserResponse, { isSetup: boolean }>({ isSetup }, `users/${account.id}/is-setup?isSetup=${isSetup}`)
   );
@@ -41,7 +45,7 @@ const useUser = () => {
   const searchUsers = (query: string): Promise<UserSearchResult[]> =>
     getMany<UserSearchResult>(`users/search?query=${encodeURIComponent(query)}`);
 
-  return { getUser, patchNickName, patchIsSetup, searchUsers };
+  return { getUser, patchNickName, patchProfile, patchIsSetup, searchUsers };
 };
 
 export default useUser;

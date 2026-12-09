@@ -25,3 +25,5 @@ Friend pages retain their accepted-friendship checks and read-only behavior. Cat
 November 10, 2026: 45 API tests passed with PostgreSQL 15 enabled, zero skips. The owner showcase HTTP test covers union filtering without duplicates, pagination, owner isolation, parity with accepted-friend reads, anonymous rejection, invalid pagination, and preservation of saved music/ratings when flags are cleared.
 
 The Catalog production web build passed. Chrome checks with fixture API responses covered empty/saved/showcase/ratings views, 101-entry pagination, partial flag updates, failed writes and retries, reload persistence, failed reads/category reads and recovery, release grouping, album rank order, missing metadata, mobile width, and owner/friend isolation. No legacy/provider/history calls or browser exceptions occurred in those flows. These checks do not verify live Auth0 or a deployed API. Production deployment and catalog population remain outstanding.
+
+Profile text can now be edited through [Catalog settings](catalog-settings.md), with server-side bounds, failure recovery, and immediate updates to the owner account cache.
