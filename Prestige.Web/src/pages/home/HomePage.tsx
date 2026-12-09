@@ -1,3 +1,5 @@
+import { usesCatalogCollections } from '@/config/catalog';
+import CatalogHomePage from './CatalogHomePage';
 import Pinned from "./components/Pinned";
 import React, { useState } from "react";
 import NavBar from "@/components/navigation/NavBar";
@@ -25,7 +27,9 @@ import useCurrentlyPlaying from "@/hooks/useCurrentlyPlaying";
 import usePrestige from "@/hooks/usePrestige";
 import useHttp from "@/hooks/useHttp";
 
-const HomePage: React.FC = () => {
+const HomePage: React.FC = () => usesCatalogCollections ? <CatalogHomePage /> : <LegacyHomePage />;
+
+const LegacyHomePage: React.FC = () => {
   const [contentType, setContentType] = useState<"Tracks" | "Albums" | "Artists">("Tracks");
   const [timeFilter, setTimeFilter] = useState<"AllTime" | "Recent" | "Pinned">("AllTime");
   const { getTopTracks, getTopAlbums, getTopArtists } = useProfile();

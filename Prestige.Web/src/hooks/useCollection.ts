@@ -6,6 +6,7 @@ import type { TrackResponse, AlbumResponse, ArtistResponse } from './useSpotify'
 import type { UserTrackResponse, UserAlbumResponse, UserArtistResponse, CollectionRating } from './useProfile';
 
 export type ItemType = 'track' | 'album' | 'artist';
+export type CollectionFilters = { itemType?: ItemType; favoritesOnly?: boolean; pinnedOnly?: boolean };
 export type CollectionEntry = {
   itemType: ItemType;
   itemId: string;
@@ -55,15 +56,21 @@ export default function useCollection() {
     return entry;
   };
 
-  const list = async (options: { itemType?: ItemType; favoritesOnly?: boolean; pinnedOnly?: boolean }) => {
+  const page = (options: CollectionFilters, skip = 0, take = 100) => {
+    const params = new URLSearchParams({ skip: String(skip), take: String(take) });
+    Object.entries(options).forEach(([key, value]) => {
+      if (value !== undefined) params.set(key, String(value));
+    });
+    return http.getMany<CollectionEntry>(`api/collection?${params}`);
+  };
+
+  const list = async (options: CollectionFilters) => {
     const entries: CollectionEntry[] = [];
     // The API caps each page. Do not silently drop favorites/pins after the first 100 items.
     for (let skip = 0; ; skip += 100) {
-      const params = new URLSearchParams({ skip: String(skip), take: '100' });
-      Object.entries(options).forEach(([key, value]) => params.set(key, String(value)));
-      const page = await http.getMany<CollectionEntry>(`api/collection?${params}`);
-      entries.push(...page);
-      if (page.length < 100) return entries;
+      const rows = await page(options, skip);
+      entries.push(...rows);
+      if (rows.length < 100) return entries;
     }
   };
 
@@ -90,5 +97,5 @@ export default function useCollection() {
     }
     return { tracks, albums, artists };
   };
-  return { get, update, list, showcase, asCards };
+  return { get, update, page, list, showcase, asCards };
 }
