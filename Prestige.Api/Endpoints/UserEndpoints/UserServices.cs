@@ -197,6 +197,8 @@ namespace Prestige.Api.Endpoints.UserEndpoints
                 throw Logger.UserUnauthorized(id);
             }
             var user = PrestigeDb.Users.FirstOrDefault(u => u.Id == id) ?? throw Logger.UserNotFound(id);
+            if (global::Prestige.Api.Configuration.RuntimeConfiguration.IsCatalog(Config))
+                nickName = CatalogProfileInput.NickName(nickName);
             user.UpdateNickName(nickName);
             PrestigeDb.SaveChanges();
             return new UserResponse(user);
@@ -209,6 +211,11 @@ namespace Prestige.Api.Endpoints.UserEndpoints
                 throw Logger.UserUnauthorized(id);
             }
             var user = PrestigeDb.Users.FirstOrDefault(u => u.Id == id) ?? throw Logger.UserNotFound(id);
+            if (global::Prestige.Api.Configuration.RuntimeConfiguration.IsCatalog(Config))
+            {
+                if (nickName != null) nickName = CatalogProfileInput.NickName(nickName);
+                bio = CatalogProfileInput.Bio(bio);
+            }
             user.UpdateProfile(nickName, bio);
             PrestigeDb.SaveChanges();
             return new UserResponse(user);
