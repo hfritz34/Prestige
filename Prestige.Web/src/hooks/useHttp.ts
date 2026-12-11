@@ -117,7 +117,15 @@ const useHttp = () => {
 	
 	// Back-compat: expose both deleteOne and del
 	const del = deleteOne;
-	return { getOne, getMany, post, patch, put, deleteOne, del }
+	// Explicit downloads can be expensive. Never automatically retry or put them in the query cache.
+	const getDownload = async (relativeUri: string): Promise<Blob> => {
+		const token = await getAccessTokenSilently({ cacheMode: 'on' });
+		const response = await axios.get<Blob>(`${apiUri}/${relativeUri}`, {
+			headers: { Authorization: `Bearer ${token}` }, responseType: 'blob', timeout: 60_000,
+		});
+		return response.data;
+	};
+	return { getOne, getMany, post, patch, put, deleteOne, del, getDownload }
 }
 
 export default useHttp

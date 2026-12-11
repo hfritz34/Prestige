@@ -4,6 +4,7 @@ import { useAuth0 } from '@auth0/auth0-react';
 import { useMutation } from '@tanstack/react-query';
 import { useAccount } from '@/auth/AccountProvider';
 import useUser from '@/hooks/useUsers';
+import ExportMusic from './ExportMusic';
 import NavBar from '@/components/navigation/NavBar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -78,6 +79,7 @@ export default function CatalogSettingsPage() {
         {account.email && <p className="break-words">Email: {account.email}</p>}
         <p className="break-all text-sm text-gray-300">Account ID: {account.id}</p>
       </section>
+      <ExportMusic />
       <section aria-labelledby="sharing-settings-heading" className="space-y-2">
         <h2 id="sharing-settings-heading" className="text-xl font-bold">Sharing your music</h2>
         <p>Members can find your name, display name, profile photo, and bio in people search.</p>
