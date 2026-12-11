@@ -8,6 +8,26 @@ namespace Prestige.Api.Endpoints.Catalog;
 [Route("api/catalog")]
 public sealed class CatalogController(CatalogSearchServices service, IConfiguration configuration) : BaseApiController
 {
+    [HttpGet("export")]
+    public async Task<IActionResult> Export([FromServices] CatalogExportServices export, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        if (!RuntimeConfiguration.IsCatalog(configuration) || RuntimeConfiguration.IsLocalDemo(configuration))
+            return Conflict(new { message = "This endpoint requires a migrated catalog deployment." });
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        try { return File(await export.DownloadAsync(timeout.Token), "application/json", "prestige-music.json"); }
+        catch (CatalogExportLimitException)
+        {
+            return StatusCode(413, new { message = "This music catalog exceeds the immediate-export limit. No partial file was generated." });
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return StatusCode(503, new { message = "The export timed out. Please try again later." });
+        }
+        catch (Exceptions.Exception exception) { return HandleException(exception); }
+    }
+
     [HttpGet("search")]
     public async Task<IActionResult> Search(string? query, string itemType = "all", int take = 20,
         CancellationToken cancellationToken = default)
