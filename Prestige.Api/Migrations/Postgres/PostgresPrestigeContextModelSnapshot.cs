@@ -722,7 +722,6 @@ namespace Prestige.Api.Migrations.Postgres
                         .HasColumnType("character varying(255)");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Issuer", "Subject");
@@ -889,6 +888,15 @@ namespace Prestige.Api.Migrations.Postgres
                         .HasForeignKey("ArtistId");
                 });
 
+            modelBuilder.Entity("Prestige.Api.Domain.ImportHistory", b =>
+                {
+                    b.HasOne("Prestige.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Prestige.Api.Domain.Rating", b =>
                 {
                     b.HasOne("Prestige.Api.Domain.RatingCategory", "Category")
@@ -968,13 +976,21 @@ namespace Prestige.Api.Migrations.Postgres
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Prestige.Api.Domain.UserConsent", b =>
+                {
+                    b.HasOne("Prestige.Api.Domain.User", null)
+                        .WithOne()
+                        .HasForeignKey("Prestige.Api.Domain.UserConsent", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Prestige.Api.Domain.UserIdentity", b =>
                 {
                     b.HasOne("Prestige.Api.Domain.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("User");
                 });

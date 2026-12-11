@@ -8,6 +8,23 @@ namespace Prestige.Api.Endpoints.Catalog;
 [Route("api/catalog")]
 public sealed class CatalogController(CatalogSearchServices service, IConfiguration configuration) : BaseApiController
 {
+    [HttpDelete("account")]
+    public async Task<IActionResult> DeleteAccount([FromServices] CatalogAccountServices accounts,
+        [FromHeader(Name = "X-Prestige-Confirmation")] string? confirmation, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        if (!RuntimeConfiguration.IsCatalog(configuration) || RuntimeConfiguration.IsLocalDemo(configuration))
+            return Conflict(new { message = "This endpoint requires a migrated catalog deployment." });
+        if (confirmation != "delete-my-account")
+            return BadRequest(new { message = "Explicit account deletion confirmation is required." });
+        try
+        {
+            await accounts.DeleteAsync(cancellationToken);
+            return NoContent();
+        }
+        catch (Exceptions.Exception exception) { return HandleException(exception); }
+    }
+
     [HttpGet("export")]
     public async Task<IActionResult> Export([FromServices] CatalogExportServices export, CancellationToken cancellationToken)
     {

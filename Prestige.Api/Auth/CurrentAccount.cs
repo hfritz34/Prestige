@@ -8,6 +8,11 @@ public static class CurrentAccount
     internal const string ClaimType = "prestige:account_id";
     internal const string AuthenticationType = "Prestige.Account";
 
+    internal const string DeletedAuthenticationType = "Prestige.DeletedAccount";
+
+    public static bool IsDeleted(ClaimsPrincipal principal) => principal.Identities
+        .Any(identity => identity.AuthenticationType == DeletedAuthenticationType);
+
     public static string? GetUserId(ClaimsPrincipal principal, IConfiguration configuration)
     {
         if (principal.Identity?.IsAuthenticated != true) return null;

@@ -14,8 +14,10 @@ public static class AccountWriteTransaction
         {
             if (db.Database.IsNpgsql())
             {
-                await db.Users.FromSqlInterpolated($"SELECT * FROM \"User\" WHERE \"Id\" = {userId} FOR UPDATE")
-                    .AsNoTracking().SingleAsync(cancellationToken);
+                var account = await db.Users.FromSqlInterpolated($"SELECT * FROM \"User\" WHERE \"Id\" = {userId} FOR UPDATE")
+                    .AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+                if (account == null)
+                    throw new Exceptions.UnauthorizedException(401, "This account is no longer available.");
             }
             return transaction;
         }

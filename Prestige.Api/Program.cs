@@ -352,6 +352,7 @@ namespace Prestige.Api
             builder.Services.AddScoped<Endpoints.Catalog.CatalogSearchServices>();
             builder.Services.AddScoped<Endpoints.Catalog.CatalogRatingsServices>();
             builder.Services.AddScoped<Endpoints.Catalog.CatalogExportServices>();
+            builder.Services.AddScoped<Endpoints.Catalog.CatalogAccountServices>();
             builder.Services.AddScoped<Endpoints.Catalog.CatalogFriendsServices>();
             builder.Services.AddScoped<Endpoints.Collection.CollectionServices>();
             builder.Services.AddScoped<SpotifyServices>();
@@ -492,6 +493,7 @@ namespace Prestige.Api
 
             app.UseHttpsRedirection();
             app.UseAuthentication();
+            app.UseMiddleware<DeletedAccountMiddleware>();
             app.UseAuthorization();
             app.MapControllers().RequireAuthorization();
 

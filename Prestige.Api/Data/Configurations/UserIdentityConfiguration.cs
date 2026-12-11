@@ -13,6 +13,6 @@ public sealed class UserIdentityConfiguration : IEntityTypeConfiguration<UserIde
         builder.Property(identity => identity.Issuer).HasMaxLength(200);
         builder.Property(identity => identity.Subject).HasMaxLength(255);
         builder.HasOne(identity => identity.User).WithMany()
-            .HasForeignKey(identity => identity.UserId).OnDelete(DeleteBehavior.Cascade);
+            .HasForeignKey(identity => identity.UserId).OnDelete(DeleteBehavior.SetNull);
     }
 }
