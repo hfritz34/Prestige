@@ -125,7 +125,21 @@ const useHttp = () => {
 		});
 		return response.data;
 	};
-	return { getOne, getMany, post, patch, put, deleteOne, del, getDownload }
+	// Deletion is explicit and never automatically retried. A 410 identifies an already committed deletion.
+	const deleteAccount = async (): Promise<void> => {
+		const token = await getAccessTokenSilently({ cacheMode: 'on' });
+		try {
+			const response = await axios.delete(`${apiUri}/api/catalog/account`, {
+				headers: { Authorization: `Bearer ${token}`, 'X-Prestige-Confirmation': 'delete-my-account' },
+				timeout: 60_000,
+			});
+			if (response.status !== 204) throw new Error('Unexpected deletion response');
+		} catch (error) {
+			if (axios.isAxiosError(error) && error.response?.status === 410 && error.response.data?.code === 'account_deleted') return;
+			throw error;
+		}
+	};
+	return { getOne, getMany, post, patch, put, deleteOne, del, getDownload, deleteAccount }
 }
 
 export default useHttp

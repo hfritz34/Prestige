@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useAccount } from '@/auth/AccountProvider';
 import useUser from '@/hooks/useUsers';
 import ExportMusic from './ExportMusic';
+import DeleteAccount from './DeleteAccount';
 import NavBar from '@/components/navigation/NavBar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -90,6 +91,7 @@ export default function CatalogSettingsPage() {
         <h2 id="listening-settings-heading" className="text-xl font-bold">Listening history</h2>
         <p>Listening-history imports and prestige tracking are not available in this web version. You can rate music and share your showcase without connecting Spotify.</p>
       </section>
+      <DeleteAccount disabled={change.isPending || signingOut} />
       {logoutError && <p role="alert">Couldn’t log out. Please try again.</p>}
       <AlertDialog>
         <AlertDialogTrigger asChild><Button variant="destructive" disabled={signingOut}>{signingOut ? 'Logging out...' : 'Log out'}</Button></AlertDialogTrigger>
