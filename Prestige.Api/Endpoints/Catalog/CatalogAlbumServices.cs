@@ -7,6 +7,7 @@ using Prestige.Api.Domain;
 
 namespace Prestige.Api.Endpoints.Catalog;
 
+public sealed record ArtistRelease(string Id, string Name, string? ImageUrl, AlbumScore? MyScore, int TrackCount, int RatedTracks);
 public sealed record AlbumListener(string Id, string DisplayName);
 public sealed record AlbumScore(string Category, decimal Score);
 public sealed record TrackPlacement(string Category, int? Rank);
@@ -17,6 +18,26 @@ public sealed record AlbumRankings(string Id, string Name, List<string> Artists,
 
 public sealed class CatalogAlbumServices(PrestigeContext db, ClaimsPrincipal principal, IConfiguration configuration)
 {
+    public async Task<List<ArtistRelease>> ForArtistAsync(string artistId, int skip, int take, CancellationToken ct = default)
+    {
+        var viewer = CurrentAccount.GetUserId(principal, configuration)
+            ?? throw new Exceptions.UnauthorizedException(401, "An authenticated account is required.");
+        if (skip < 0 || take is < 1 or > 50)
+            throw new Exceptions.ArgumentException(400, "Use skip >= 0 and take between 1 and 50.");
+        var mine = db.Ratings.Where(r => r.User.Id == viewer);
+        // Page the shared catalog first. Counts and scores are scoped to this page and viewer.
+        return await db.Albums.Where(a => a.Artists.Any(artist => artist.Id == artistId))
+            .OrderBy(a => a.Name).ThenBy(a => a.Id).Skip(skip).Take(take)
+            .Select(a => new ArtistRelease(a.Id, a.Name,
+                a.Images.OrderByDescending(i => i.Width).Select(i => i.Url).FirstOrDefault(),
+                mine.Where(r => r.ItemType == "album" && r.ItemId == a.Id)
+                    .Select(r => new AlbumScore(r.Category.Name, r.PersonalScore)).FirstOrDefault(),
+                db.Tracks.Count(t => t.Album.Id == a.Id),
+                db.Tracks.Count(t => t.Album.Id == a.Id && mine.Any(r => r.ItemType == "track"
+                    && r.AlbumId == a.Id && r.ItemId == t.Id))))
+            .ToListAsync(ct);
+    }
+
     public async Task<AlbumRankings> ReadAsync(string albumId, string? compareWith, CancellationToken ct = default)
     {
         var viewer = CurrentAccount.GetUserId(principal, configuration)

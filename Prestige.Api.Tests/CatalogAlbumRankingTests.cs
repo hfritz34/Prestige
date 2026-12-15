@@ -85,6 +85,35 @@ public sealed partial class CatalogAccountTests
         Assert.Empty((await client.GetFromJsonAsync<AlbumRankings>("/api/catalog/albums/second/rankings"))!.Tracks);
     }
 
+    [Fact]
+    public async Task ArtistReleasesIncludeUnratedAlbumsAndOnlyTheViewersProgress()
+    {
+        await SeedCatalogAsync();
+        var client = Client("auth0|artist-viewer");
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PrestigeContext>();
+        db.Albums.Add(new Album("album-2", "Album", [], [await db.Artists.SingleAsync()]));
+        db.Albums.Add(new Album("unrelated", "Another", [], [new Artist("other", "Artist", [])]));
+        await db.SaveChangesAsync();
+        const string path = "/api/catalog/artists/artist-1/albums";
+        (await client.PostAsJsonAsync("/api/rating/save", new { itemType = "track", itemId = "song-1", position = 1, categoryId = 1 })).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync("/api/rating/save", new { itemType = "album", itemId = "album-1", position = 0, categoryId = 1 })).EnsureSuccessStatusCode();
+        var first = Assert.Single((await client.GetFromJsonAsync<List<ArtistRelease>>(path + "?take=1"))!);
+        Assert.Equal("album-1", first.Id);
+        Assert.Equal(1, first.RatedTracks);
+        Assert.Equal(2, first.TrackCount);
+        Assert.NotNull(first.MyScore);
+        var second = Assert.Single((await client.GetFromJsonAsync<List<ArtistRelease>>(path + "?skip=1"))!);
+        Assert.Equal("album-2", second.Id);
+        Assert.Null(second.MyScore);
+        Assert.Equal(0, second.TrackCount);
+        var other = await Client("auth0|another-viewer").GetFromJsonAsync<List<ArtistRelease>>(path);
+        Assert.All(other!, row => { Assert.Null(row.MyScore); Assert.Equal(0, row.RatedTracks); });
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(path + "?take=51")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync(path + "?skip=-1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await app.GetTestClient().GetAsync(path)).StatusCode);
+    }
+
     [Theory]
     [InlineData("Legacy", "false")]
     [InlineData("Catalog", "true")]
@@ -117,6 +146,11 @@ public sealed partial class PostgresDatabaseTests
         var service = new CatalogAlbumServices(db, principal, new ConfigurationBuilder().Build());
         var result = await service.ReadAsync(imported.AlbumId!, friend.Id);
         Assert.Equal("Fixture Album", result.Name);
+        var artistId = await db.Albums.SelectMany(a => a.Artists).Select(a => a.Id).FirstAsync();
+        var release = Assert.Single(await service.ForArtistAsync(artistId, 0, 20));
+        Assert.Equal(2, release.TrackCount);
+        Assert.Equal(0, release.RatedTracks);
+        Assert.Null(release.MyScore);
         Assert.Equal(new int?[] { 1, 2 }, result.Tracks.Select(t => t.TrackNumber));
         Assert.Equal(track.Id, result.Tracks[1].Id);
         Assert.Equal(1, result.Tracks[1].Theirs!.Rank);

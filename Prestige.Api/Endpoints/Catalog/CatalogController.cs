@@ -55,6 +55,17 @@ public sealed class CatalogController(CatalogSearchServices service, IConfigurat
         catch (Exceptions.Exception exception) { return HandleException(exception); }
     }
 
+    [HttpGet("artists/{artistId}/albums")]
+    public async Task<IActionResult> ArtistAlbums(string artistId, [FromServices] CatalogAlbumServices albums,
+        int skip = 0, int take = 20, CancellationToken cancellationToken = default)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        if (!RuntimeConfiguration.IsCatalog(configuration) || RuntimeConfiguration.IsLocalDemo(configuration))
+            return Conflict(new { message = "This endpoint requires a migrated catalog deployment." });
+        try { return Ok(await albums.ForArtistAsync(artistId, skip, take, cancellationToken)); }
+        catch (Exceptions.Exception exception) { return HandleException(exception); }
+    }
+
     [HttpGet("albums/{albumId}/rankings")]
     public async Task<IActionResult> AlbumRankings(string albumId, [FromServices] CatalogAlbumServices albums,
         [FromQuery] string? compareWith, CancellationToken cancellationToken)
