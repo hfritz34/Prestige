@@ -32,16 +32,17 @@ export default function useCatalogRatings() {
   const http = useHttp();
   const ratings = useRating();
   const client = useQueryClient();
-  const list = async (type: ItemType) => {
+  const list = async (type: ItemType, albumId?: string) => {
+    const filter = albumId ? '&albumId=' + encodeURIComponent(albumId) : '';
     const result: CatalogRating[] = [];
     for (let skip = 0; ; skip += 100) {
-      const page = await http.getMany<CatalogRating>(`api/catalog/ratings/${type}?skip=${skip}&take=100`);
+      const page = await http.getMany<CatalogRating>(`api/catalog/ratings/${type}?skip=${skip}&take=100${filter}`);
       result.push(...page);
       if (page.length < 100) return result;
     }
   };
   const refresh = () => Promise.all(['catalogRatings', 'ratingCollection', 'ratings', 'collection', 'favorite',
-    'users', 'pinnedItems', 'albumTracks', 'artistAlbums'].map(key => client.invalidateQueries({ queryKey: [key] })));
+    'users', 'pinnedItems', 'albumTracks', 'albumRankings', 'artistAlbums'].map(key => client.invalidateQueries({ queryKey: [key] })));
   const save = async (item: MusicItem, categoryId: number, insertionIndex: number) => {
     // Song positions are one-based within an album category; album/artist insertion indexes are zero-based.
     await ratings.saveRating(item.type, item.id, insertionIndex + (item.type === 'track' ? 1 : 0), categoryId);

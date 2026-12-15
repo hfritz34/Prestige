@@ -30,7 +30,7 @@ export default function CatalogRatingModal({ item, categories, onClose }: {
   };
   const chooseCategory = (categoryId: number) => run(async () => {
     if (item.type === 'track' && !item.albumId) throw new Error('Album context is required');
-    const existing = await ratings.list(item.type);
+    const existing = await ratings.list(item.type, item.type === 'track' ? item.albumId : undefined);
     const peers = existing.filter(r => r.rating.itemId !== item.id && r.rating.categoryId === categoryId
       && (item.type !== 'track' || r.rating.albumId === item.albumId))
       .sort((a, b) => (a.rating.position ?? 0) - (b.rating.position ?? 0))

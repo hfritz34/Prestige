@@ -4,7 +4,7 @@ import { usesCatalogCollections } from '@/config/catalog';
 import useCollection, { collectionKey, type ItemType } from './useCollection';
 
 export default function useCollectionPin(type: ItemType, id: string | undefined,
-  initialPinned: boolean, legacyToggle: () => Promise<unknown>) {
+  initialPinned = false, legacyToggle?: () => Promise<unknown>) {
   const collection = useCollection();
   const client = useQueryClient();
   const [legacyPinned, setLegacyPinned] = useState(initialPinned);
@@ -17,7 +17,7 @@ export default function useCollectionPin(type: ItemType, id: string | undefined,
   const isPinned = usesCatalogCollections ? entry.data?.isPinned ?? false : legacyPinned;
   const mutation = useMutation({
     mutationFn: () => usesCatalogCollections
-      ? collection.update(type, id!, { isPinned: !isPinned }) : legacyToggle(),
+      ? collection.update(type, id!, { isPinned: !isPinned }) : legacyToggle ? legacyToggle() : Promise.reject(new Error('Legacy pin action is missing')),
     onSuccess: () => {
       if (!usesCatalogCollections) {
         setLegacyPinned(!legacyPinned);

@@ -35,9 +35,11 @@ export default function useCatalogFriends() {
     else await http.post<CatalogFriend, object>({}, `${request}${action === 'send' ? '' : `/${action}`}`);
     // Clear any cached friend music after access changes, then refresh relationship lists.
     if (action === 'remove') client.removeQueries({ queryKey: ['catalogFriend', id] });
+    if (action === 'remove') client.removeQueries({ queryKey: ['albumRankings'], predicate: q => q.queryKey[2] === id });
     await client.invalidateQueries({ queryKey: ['catalogFriends'] });
   };
   return {
+    page: (skip: number, take: number) => http.getMany<CatalogFriend>(`${base}?skip=${skip}&take=${take}`),
     list: () => all<CatalogFriend>(base),
     incoming: () => all<CatalogFriend>(`${base}/requests?direction=incoming`),
     outgoing: () => all<CatalogFriend>(`${base}/requests?direction=outgoing`),

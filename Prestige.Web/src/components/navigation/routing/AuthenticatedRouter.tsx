@@ -8,6 +8,8 @@ import SettingsPage from '@/pages/Settings/SettingsPage';
 import SongPage from '@/pages/IndividualPrestiges/SongPage';
 import AuthPage from '@/pages/auth/AuthPage';
 import AddFavoritesPage from '@/pages/profile-setup/AddFavoritesPage';
+import CatalogAlbumPage from '@/pages/IndividualPrestiges/CatalogAlbumPage';
+import { usesCatalogCollections } from '@/config/catalog';
 import AlbumPage from '@/pages/IndividualPrestiges/AlbumPage';
 import ArtistPage from '@/pages/IndividualPrestiges/ArtistPage';
 import FriendProfilePage from '@/pages/friends/FriendProfilePage';
@@ -59,6 +61,10 @@ const AuthenticatedRouter = createBrowserRouter([
     {
         path: '/settings',
         element: <SettingsPage />
+    },
+    {
+        path: "/albums/:albumId",
+        element: usesCatalogCollections ? <CatalogAlbumPage /> : <Navigate to="/home" replace />,
     },
     {
         path: "/prestige",

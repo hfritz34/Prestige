@@ -1,6 +1,8 @@
 import useCollectionPin from '@/hooks/useCollectionPin';
 import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { albumPath } from '@/hooks/useAlbumRankings';
+import { usesCatalogCollections } from '@/config/catalog';
+import { Navigate, useLocation } from 'react-router-dom';
 import NavBar from '@/components/navigation/NavBar';
 import useFriends from '@/hooks/useFriends';
 import usePrestige, { AlbumTracksWithRankingsResponse } from '@/hooks/usePrestige';
@@ -9,6 +11,12 @@ import { useQuery } from '@tanstack/react-query';
 import PrestigeProgressBar from '@/components/ui/prestige-progress-bar';
 
 const AlbumPage: React.FC = () => {
+  const { state } = useLocation();
+  if (!state?.albumId) return <Navigate to="/home" replace />;
+  return usesCatalogCollections ? <Navigate to={albumPath(state.albumId)} replace /> : <LegacyAlbumPage />;
+};
+
+const LegacyAlbumPage: React.FC = () => {
   const { getFriendsWhoListenedToAlbum, getFriendAlbumTimeListened } = useFriends();
   const { togglePinAlbum, getAlbumTracksWithRankings } = usePrestige();
   const user = useAccount();

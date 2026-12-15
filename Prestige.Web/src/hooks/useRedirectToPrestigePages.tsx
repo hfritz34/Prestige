@@ -1,3 +1,5 @@
+import { usesCatalogCollections } from '@/config/catalog';
+import { albumPath } from './useAlbumRankings';
 import { useNavigate } from 'react-router-dom';
 
 interface Track {
@@ -42,7 +44,8 @@ const useRedirectToPrestigePages = () => {
   };
 
   const redirectToAlbumPage = (album: Album) => {
-    navigate(`/prestige/album`, { state: album });
+    if (usesCatalogCollections) navigate(albumPath(album.albumId));
+    else navigate('/prestige/album', { state: album });
   };
 
   const redirectToArtistPage = (artist: Artist) => {

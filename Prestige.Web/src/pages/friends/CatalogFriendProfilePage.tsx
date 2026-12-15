@@ -6,6 +6,7 @@ import NavBar from '@/components/navigation/NavBar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import useCatalogFriends from '@/hooks/useCatalogFriends';
+import { albumPath } from '@/hooks/useAlbumRankings';
 import { musicItem } from '@/hooks/useCatalogRatings';
 import type { ItemType } from '@/hooks/useCollection';
 import useRating from '@/hooks/useRating';
@@ -52,10 +53,12 @@ function CatalogFriendProfile({ friendId }: { friendId: string }) {
           {failed ? <p role="alert">Couldn’t load this music. <Button onClick={retry}>Try again</Button></p>
             : loading ? <p role="status">Loading music...</p>
             : <section aria-label="Friend music" className="space-y-3">
-              {view === 'ratings' ? <CatalogRatingsList ratings={ratings.data ?? []} categories={categories.data ?? []} type={type} /> : <>
+              {view === 'ratings' ? <CatalogRatingsList friendId={friendId} ratings={ratings.data ?? []} categories={categories.data ?? []} type={type} /> : <>
                 {showcase.data?.length === 0 && <p>No favorites or pins yet.</p>}
                 {showcase.data?.map(entry => <CatalogMusicCard key={`${entry.itemType}-${entry.itemId}`} item={musicItem(entry)}
-                  label={[entry.isFavorite && 'Favorite', entry.isPinned && 'Pinned'].filter(Boolean).join(' • ')} />)}
+                  label={[entry.isFavorite && 'Favorite', entry.isPinned && 'Pinned'].filter(Boolean).join(' • ')}>
+                  {(entry.album || entry.track) && <Link className="underline" to={albumPath((entry.album ?? entry.track!.album).id, friendId)}>Compare track rankings</Link>}
+                </CatalogMusicCard>)}
               </>}
             </section>}
         </>}
