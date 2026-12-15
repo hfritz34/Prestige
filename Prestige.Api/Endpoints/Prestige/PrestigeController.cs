@@ -5,6 +5,7 @@ using Exception = Prestige.Api.Exceptions.Exception;
 
 namespace Prestige.Api.Endpoints.Prestige
 {
+    [global::Prestige.Api.Auth.CatalogOwnerOnly]
     [ApiController]
     [Authorize]
     [Route("/prestige")]
@@ -16,6 +17,7 @@ namespace Prestige.Api.Endpoints.Prestige
             _service = service;
         }
 
+        [global::Prestige.Api.Auth.LegacyListeningOnly]
         [HttpPost("{userId}/tracks")]
         public async Task<IActionResult> PostUserTrack(string userId, [FromBody] UserTrackRequest request)
         {

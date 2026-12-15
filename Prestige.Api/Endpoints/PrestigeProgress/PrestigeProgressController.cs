@@ -6,6 +6,7 @@ using Exception = Prestige.Api.Exceptions.Exception;
 
 namespace Prestige.Api.Endpoints.PrestigeProgress
 {
+    [global::Prestige.Api.Auth.LegacyListeningOnly]
     [ApiController]
     [Route("api")]
     [Authorize]

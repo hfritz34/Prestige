@@ -6,6 +6,7 @@ using Exception = Prestige.Api.Exceptions.Exception;
 namespace Prestige.Api.Endpoints.Spotify
 {
 
+    [global::Prestige.Api.Auth.LegacyListeningOnly]
     [ApiController]
     [Authorize]
     [Route("/spotify")]

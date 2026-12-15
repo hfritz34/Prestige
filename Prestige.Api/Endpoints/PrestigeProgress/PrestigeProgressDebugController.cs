@@ -5,6 +5,7 @@ using Prestige.Api.Endpoints.PrestigeProgress.RequestResponse;
 
 namespace Prestige.Api.Endpoints.PrestigeProgress
 {
+    [global::Prestige.Api.Auth.LegacyListeningOnly]
     [ApiController]
     [Route("api/debug/prestige-progress")]
     [Authorize] // You may want to add admin-only authorization here

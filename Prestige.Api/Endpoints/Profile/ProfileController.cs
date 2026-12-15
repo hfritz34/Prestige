@@ -6,6 +6,7 @@ using Exception = Prestige.Api.Exceptions.Exception;
 
 namespace Prestige.Api.Endpoints.Profile
 {
+    [global::Prestige.Api.Auth.CatalogOwnerOnly]
     [ApiController]
     [Authorize]
     [Route("profiles")]
@@ -61,6 +62,7 @@ namespace Prestige.Api.Endpoints.Profile
             }
         }
 
+        [global::Prestige.Api.Auth.LegacyListeningOnly]
         [HttpGet("{id}/recently-played")]
         public async Task<IActionResult> GetRecentlyPlayed(string id)
         {
@@ -75,6 +77,7 @@ namespace Prestige.Api.Endpoints.Profile
             }
         }
 
+        [global::Prestige.Api.Auth.LegacyListeningOnly]
         [HttpGet("{id}/recently-played-albums")]
         public async Task<IActionResult> GetRecentlyPlayedAlbums(string id)
         {
@@ -89,6 +92,7 @@ namespace Prestige.Api.Endpoints.Profile
             }
         }
 
+        [global::Prestige.Api.Auth.LegacyListeningOnly]
         [HttpGet("{id}/recently-played-artists")]
         public async Task<IActionResult> GetRecentlyPlayedArtists(string id)
         {

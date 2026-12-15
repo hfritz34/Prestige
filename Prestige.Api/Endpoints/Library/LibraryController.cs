@@ -49,6 +49,7 @@ namespace Prestige.Api.Endpoints.Library
             }
         }
 
+        [global::Prestige.Api.Auth.CatalogOwnerOnly]
         [HttpGet("{userId}/recently-updated")]
         [Authorize]
         public async Task<IActionResult> GetRecentlyUpdated(string userId, [FromQuery] string? since = null)
@@ -81,6 +82,7 @@ namespace Prestige.Api.Endpoints.Library
             }
         }
 
+        [global::Prestige.Api.Auth.LegacyListeningOnly]
         [HttpPost("batch-update")]
         [AllowAnonymous]
         public async Task<IActionResult> ProcessRecentlyPlayedBatch([FromBody] BatchUpdateRequest request)
