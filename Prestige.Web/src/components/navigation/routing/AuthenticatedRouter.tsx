@@ -8,6 +8,7 @@ import SettingsPage from '@/pages/Settings/SettingsPage';
 import SongPage from '@/pages/IndividualPrestiges/SongPage';
 import AuthPage from '@/pages/auth/AuthPage';
 import AddFavoritesPage from '@/pages/profile-setup/AddFavoritesPage';
+import CatalogMusicDetail from '@/pages/IndividualPrestiges/CatalogMusicDetail';
 import CatalogAlbumPage from '@/pages/IndividualPrestiges/CatalogAlbumPage';
 import { usesCatalogCollections } from '@/config/catalog';
 import AlbumPage from '@/pages/IndividualPrestiges/AlbumPage';
@@ -71,7 +72,7 @@ const AuthenticatedRouter = createBrowserRouter([
         children: [
             {
                 path: "song",
-                element: <SongPage />,
+                element: usesCatalogCollections ? <CatalogMusicDetail type="track" /> : <SongPage />,
             },
             {
                 path: "album",
@@ -79,7 +80,7 @@ const AuthenticatedRouter = createBrowserRouter([
             },
             {
                 path: "artist",
-                element: <ArtistPage />,
+                element: usesCatalogCollections ? <CatalogMusicDetail type="artist" /> : <ArtistPage />,
             },
         ],
     },

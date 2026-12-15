@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { isAxiosError } from 'axios';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useAccount } from '@/auth/AccountProvider';
 import NavBar from '@/components/navigation/NavBar';
 import { Button } from '@/components/ui/button';
@@ -9,8 +9,7 @@ import useAlbumRankings, { albumPath, type AlbumRankings } from '@/hooks/useAlbu
 import type { MusicItem } from '@/hooks/useCatalogRatings';
 import useCatalogFriends from '@/hooks/useCatalogFriends';
 import useCollectionPin from '@/hooks/useCollectionPin';
-import useRating from '@/hooks/useRating';
-import CatalogRatingModal from '@/pages/rating/components/CatalogRatingModal';
+import CatalogRatingDialog from '@/pages/rating/components/CatalogRatingDialog';
 
 export default function CatalogAlbumPage() {
   const { albumId = '' } = useParams();
@@ -78,8 +77,6 @@ function Rankings({ album }: { album: AlbumRankings }) {
   const [sort, setSort] = useState<'release' | 'mine' | 'theirs'>(album.friend ? 'theirs' : 'release');
   const [selected, setSelected] = useState<MusicItem>();
   const navigate = useNavigate();
-  const rating = useRating();
-  const categories = useQuery({ queryKey: ['ratingCategories'], queryFn: rating.getRatingCategories, enabled: !!selected, retry: false });
   const pin = useCollectionPin('album', album.id);
   const friend = album.friend;
   const rows = [...album.tracks];
@@ -143,8 +140,6 @@ function Rankings({ album }: { album: AlbumRankings }) {
         </ol>
       </>}
     </section>
-    {selected && (categories.isError ? <p role="alert">Couldn’t load rating options. <button className="underline" onClick={() => void categories.refetch()}>Try again</button></p>
-      : categories.isPending ? <p role="status">Loading rating options...</p>
-      : <CatalogRatingModal key={selected.id} item={selected} categories={[...categories.data].sort((a, b) => a.displayOrder - b.displayOrder)} onClose={() => setSelected(undefined)} />)}
+    {selected && <CatalogRatingDialog key={selected.id} item={selected} onClose={() => setSelected(undefined)} />}
   </>;
 }
