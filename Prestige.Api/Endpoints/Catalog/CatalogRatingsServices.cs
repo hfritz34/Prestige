@@ -14,22 +14,25 @@ public sealed record CatalogRatingResponse(RatingResponse Rating, TrackResponse?
 public sealed class CatalogRatingsServices(PrestigeContext db, ClaimsPrincipal principal, IConfiguration configuration)
 {
     public async Task<List<CatalogRatingResponse>> ListAsync(string itemType, int skip = 0, int take = 50,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, string? albumId = null)
     {
         var userId = CurrentAccount.GetUserId(principal, configuration)
             ?? throw new Exceptions.UnauthorizedException(401, "An authenticated account is required.");
-        return await ListForUserAsync(userId, itemType, skip, take, cancellationToken);
+        return await ListForUserAsync(userId, itemType, skip, take, cancellationToken, albumId);
     }
 
     // Call only after authorizing the viewer. The public ratings endpoint remains owner-only.
     internal async Task<List<CatalogRatingResponse>> ListForUserAsync(string userId, string itemType, int skip, int take,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, string? albumId = null)
     {
         var type = CollectionServices.NormalizeType(itemType);
         if (skip < 0 || take is < 1 or > 100)
             throw new Exceptions.ArgumentException(400, "skip must be nonnegative and take must be between 1 and 100.");
-        var ratings = await db.Ratings.AsNoTracking()
-            .Where(r => r.User.Id == userId && r.ItemType == type)
+        if (albumId != null && (type != "track" || albumId.Length > 50))
+            throw new Exceptions.ArgumentException(400, "Album filtering requires track ratings and a valid album ID.");
+        var query = db.Ratings.AsNoTracking().Where(r => r.User.Id == userId && r.ItemType == type);
+        if (albumId != null) query = query.Where(r => r.AlbumId == albumId);
+        var ratings = await query
             .OrderBy(r => r.Category.DisplayOrder).ThenBy(r => r.Position).ThenBy(r => r.ItemId)
             .Skip(skip).Take(take)
             .Select(r => new RatingResponse {
