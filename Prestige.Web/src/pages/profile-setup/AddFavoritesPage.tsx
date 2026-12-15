@@ -9,7 +9,7 @@ import TrackSearchCard from "@/components/search/TrackSearchCard";
 import AlbumSearchCard from "@/components/search/AlbumSearchCard";
 import ArtistSearchCard from "@/components/search/ArtistSearchCard";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import useUser from "@/hooks/useUsers";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -20,6 +20,7 @@ const AddFavoritesPage : React.FC = () => {
     const userHook = useUser();
     const queryClient = useQueryClient();
     const nav = useNavigate();
+    const { state } = useLocation();
 
     const type = `${favoriteType}s`;
     const favorites = useQuery({
@@ -33,7 +34,7 @@ const AddFavoritesPage : React.FC = () => {
     });
     const completeSetup = useMutation({
         mutationFn: () => userHook.patchIsSetup(true),
-        onSuccess: () => nav('/home'),
+        onSuccess: () => nav(state?.albumPath ?? '/home', { replace: true }),
     });
     const busy = onClickQuery.isPending || completeSetup.isPending;
     const toggleFavorite = (id: string) => { if (!busy) onClickQuery.mutate(id); };
