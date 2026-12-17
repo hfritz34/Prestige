@@ -43,7 +43,7 @@ const LandingPage: React.FC = () => {
 					</nav>
 					
 					<div className="flex items-center gap-3 ml-auto">
-						<a href="#waitlist" className="rounded-xl px-4 py-2 text-sm font-medium bg-[#7C4DFF] hover:bg-[#6b3bff] transition-all duration-300 transform hover:scale-[1.02] shadow-md hover:shadow-lg">Join Beta</a>
+						<a href="#beta" className="rounded-xl px-4 py-2 text-sm font-medium bg-[#7C4DFF] hover:bg-[#6b3bff] transition-all duration-300 transform hover:scale-[1.02] shadow-md hover:shadow-lg">Join Beta</a>
 					</div>
 				</div>
 			</header>
@@ -65,14 +65,14 @@ const LandingPage: React.FC = () => {
 					</p>
 
 					<div className="mt-8 md:mt-12 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
-						<a href="#waitlist" className="w-full sm:w-auto rounded-2xl px-8 sm:px-12 py-3 sm:py-4 text-base sm:text-lg font-semibold bg-[#7C4DFF] hover:bg-[#6b3bff] text-white transition-all duration-300 transform hover:scale-[1.02] shadow-md hover:shadow-lg">
-							Join the Waitlist
+						<a href="#beta" className="w-full sm:w-auto rounded-2xl px-8 sm:px-12 py-3 sm:py-4 text-base sm:text-lg font-semibold bg-[#7C4DFF] hover:bg-[#6b3bff] text-white transition-all duration-300 transform hover:scale-[1.02] shadow-md hover:shadow-lg">
+							Join the Beta
 						</a>
 						<a href="#screenshots" className="w-full sm:w-auto rounded-2xl px-8 sm:px-12 py-3 sm:py-4 text-base sm:text-lg font-semibold bg-white/10 hover:bg-white/20 text-white transition-all duration-300 border border-white/20">
 							See Screenshots
 						</a>
 					</div>
-					<p className="mt-4 md:mt-6 text-sm text-zinc-400 px-4">iOS and Web versions in development. Private by default—share what you choose.</p>
+					<p className="mt-4 md:mt-6 text-sm text-zinc-400 px-4">Now in beta on iOS and web. Private by default—share what you choose.</p>
 				</div>
 			</section>
 
@@ -148,7 +148,7 @@ const LandingPage: React.FC = () => {
 							See <span className="text-[#7C4DFF]">Prestige</span> in Action
 						</h2>
 						<p className="text-xl text-zinc-300 max-w-2xl mx-auto">
-							Experience your music like never before. Coming soon to iOS and web.
+							Experience your music like never before.
 						</p>
 					</div>
 
@@ -220,14 +220,14 @@ const LandingPage: React.FC = () => {
 			{/* Community CTA */}
 
 
-			{/* Waitlist Section */}
-			<section id="waitlist" className="w-full px-4 py-16 bg-gradient-to-b from-[#0A0B0D] to-[#7C4DFF]/10 flex justify-center">
+			{/* Beta Section */}
+			<section id="beta" className="w-full px-4 py-16 bg-gradient-to-b from-[#0A0B0D] to-[#7C4DFF]/10 flex justify-center">
 				<div className="max-w-3xl w-full text-center">
 					<h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-						Be First to Experience <span className="text-[#7C4DFF]">Prestige</span>
+						Join the <span className="text-[#7C4DFF]">Prestige</span> Beta
 					</h2>
 					<p className="text-xl text-zinc-300 mb-8 leading-relaxed">
-						Join our beta to get early access. Limited spots available for beta testing.
+						Drop your email and we'll send you an invite.
 					</p>
 					
 					<div className="max-w-md mx-auto">
@@ -277,8 +277,8 @@ const LandingPage: React.FC = () => {
 							</ul>
 						</div>
 						<div>
-							<p className="text-white mb-3">Get notified</p>
-							<a href="#waitlist" className="inline-block rounded-md px-4 py-2 bg-[#7C4DFF] hover:bg-[#6b3bff] transition-colors text-white">Join Beta</a>
+							<p className="text-white mb-3">Try it</p>
+							<a href="#beta" className="inline-block rounded-md px-4 py-2 bg-[#7C4DFF] hover:bg-[#6b3bff] transition-colors text-white">Join Beta</a>
 						</div>
 					</div>
 				</div>
