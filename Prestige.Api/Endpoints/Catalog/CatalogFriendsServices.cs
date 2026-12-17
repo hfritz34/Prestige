@@ -64,7 +64,10 @@ public sealed class CatalogFriendsServices(PrestigeContext db, ClaimsPrincipal p
             .ToListAsync(cancellationToken);
         var outgoing = rows.SingleOrDefault(f => f.UserId == userId);
         var incoming = rows.SingleOrDefault(f => f.UserId == otherId);
+        // Postgres stores microseconds; truncate so the response matches the persisted value
+        // that concurrent requests for the same friendship read back.
         var now = DateTime.UtcNow;
+        now = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond));
         Friendship result;
         switch (action)
         {
