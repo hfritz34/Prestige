@@ -389,3 +389,5 @@ FodyWeavers.xsd
 /blob-report/
 /playwright/.cache/
 .tmp-prestige-web/
+
+.DS_Store
